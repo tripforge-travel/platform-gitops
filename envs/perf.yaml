@@ -1,0 +1,8 @@
+# Platform values for every service in perf. Filled in when perf is set up.
+global:
+  env: perf
+  cluster: assay-perf
+  otlpEndpoint: ""      # the hub's trace ingest
+  tracesSampleRatio: "0.25"
+  pyroscopeServer: ""   # the hub's profile ingest
+  kafkaBootstrap: __KAFKA_BOOTSTRAP__   # the hub's Kafka
