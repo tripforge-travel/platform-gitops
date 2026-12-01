@@ -10,21 +10,21 @@ spec:
   generators:
     - list:
         elements:
-          - { service: gateway,       team: edge,     chart: 0.1.0 }
-          - { service: auth,          team: edge,     chart: 0.1.0 }
-          - { service: search,        team: shopping, chart: 0.1.0 }
-          - { service: flights,       team: shopping, chart: 0.1.0 }
-          - { service: hotels,        team: shopping, chart: 0.1.0 }
-          - { service: cars,          team: shopping, chart: 0.1.0 }
-          - { service: pricing,       team: shopping, chart: 0.1.0 }
-          - { service: currency,      team: shopping, chart: 0.1.0 }
-          - { service: booking,       team: booking,  chart: 0.1.0 }
-          - { service: payments,      team: booking,  chart: 0.1.0 }
-          - { service: fraud,         team: booking,  chart: 0.1.0 }
-          - { service: customer,      team: customer, chart: 0.1.0 }
-          - { service: loyalty,       team: customer, chart: 0.1.0 }
-          - { service: itinerary,     team: customer, chart: 0.1.0 }
-          - { service: notifications, team: customer, chart: 0.1.0 }
+          - { service: gateway,       team: edge,     chart: 0.1.1 }
+          - { service: auth,          team: edge,     chart: 0.1.1 }
+          - { service: search,        team: shopping, chart: 0.1.1 }
+          - { service: flights,       team: shopping, chart: 0.1.1 }
+          - { service: hotels,        team: shopping, chart: 0.1.1 }
+          - { service: cars,          team: shopping, chart: 0.1.1 }
+          - { service: pricing,       team: shopping, chart: 0.1.1 }
+          - { service: currency,      team: shopping, chart: 0.1.1 }
+          - { service: booking,       team: booking,  chart: 0.1.1 }
+          - { service: payments,      team: booking,  chart: 0.1.1 }
+          - { service: fraud,         team: booking,  chart: 0.1.1 }
+          - { service: customer,      team: customer, chart: 0.1.1 }
+          - { service: loyalty,       team: customer, chart: 0.1.1 }
+          - { service: itinerary,     team: customer, chart: 0.1.1 }
+          - { service: notifications, team: customer, chart: 0.1.1 }
   template:
     metadata:
       name: "{{ .service }}-perf"
@@ -32,14 +32,23 @@ spec:
     spec:
       project: default
       sources:
-        - repoURL: __ECR_REGISTRY__/charts
-          chart: tripforge-service
-          targetRevision: "{{ .chart }}"
+        # The shared chart from its git repo at the version tag; the service's
+        # values from its own repo; the environment's platform values. The image
+        # registry and the collector endpoints are set when the platform installs
+        # this ApplicationSet, so no account-specific value lives in git.
+        - repoURL: https://github.com/tripforge-travel/platform-chart.git
+          path: charts/tripforge-service
+          targetRevision: "v{{ .chart }}"
           helm:
             valueFiles:
               - $values/deploy/values.yaml
               - $values/deploy/values-perf.yaml
               - $platform/envs/perf.yaml
+            parameters:
+              - { name: image.repository, value: "__ECR_REGISTRY__/tripforge/{{ .service }}" }
+              - { name: global.otlpEndpoint, value: "__OTLP_ENDPOINT__" }
+              - { name: global.pyroscopeServer, value: "__PYROSCOPE_SERVER__" }
+              - { name: global.kafkaBootstrap, value: "__KAFKA_BOOTSTRAP__" }
         - repoURL: "https://github.com/tripforge-travel/{{ .service }}.git"
           targetRevision: main
           ref: values
